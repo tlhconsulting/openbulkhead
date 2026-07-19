@@ -1,0 +1,131 @@
+name: Publish Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release version (without the leading v)'
+        required: true
+        default: '1.0.0'
+
+permissions:
+  contents: write
+
+jobs:
+
+  release:
+
+    runs-on: ubuntu-latest
+
+    steps:
+
+    - name: Checkout Repository
+      uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+
+    ###############################################################
+    # Verify repository
+    ###############################################################
+
+    - name: Verify required files
+      run: |
+        test -f README.md
+        test -f LICENSE
+        test -f CHANGELOG.md
+
+    ###############################################################
+    # Install OpenSCAD
+    ###############################################################
+
+    - name: Install OpenSCAD
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y openscad zip
+
+    ###############################################################
+    # Render reference model
+    ###############################################################
+
+    - name: Validate OpenSCAD
+      run: |
+        
+        mkdir build
+
+        openscad \
+          -o build/reference-bracket.stl \
+          src/ob-pci-fullheight-usb3-v${{ github.event.inputs.version }}.scad
+
+    ###############################################################
+    # Create Tag if missing
+    ###############################################################
+
+    - name: Create Git Tag
+      run: |
+        
+        TAG=v${{ github.event.inputs.version }}
+
+        if git rev-parse "$TAG" >/dev/null 2>&1
+        then
+          echo "Tag already exists."
+        else
+
+          git config user.name "github-actions"
+          git config user.email "github-actions@github.com"
+
+          git tag -a $TAG -m "OpenBulkhead $TAG"
+
+          git push origin $TAG
+
+        fi
+
+    ###############################################################
+    # Build Release ZIP
+    ###############################################################
+
+    - name: Build Source Archive
+      run: |
+        
+        git archive \
+          --format zip \
+          --prefix OpenBulkhead-v${{ github.event.inputs.version }}/ \
+          -o OpenBulkhead-v${{ github.event.inputs.version }}.zip \
+          v${{ github.event.inputs.version }}
+
+    ###############################################################
+    # SHA256
+    ###############################################################
+
+    - name: Create SHA256
+      run: |
+        
+        sha256sum \
+          OpenBulkhead-v${{ github.event.inputs.version }}.zip \
+          > OpenBulkhead-v${{ github.event.inputs.version }}.zip.sha256
+
+    ###############################################################
+    # Create GitHub Release
+    ###############################################################
+
+    - name: Publish Release
+      uses: softprops/action-gh-release@v2
+
+      with:
+
+        tag_name: v${{ github.event.inputs.version }}
+
+        name: |
+          OpenBulkhead v${{ github.event.inputs.version }}
+
+        generate_release_notes: true
+
+        draft: false
+
+        prerelease: false
+
+        files: |
+          OpenBulkhead-v${{ github.event.inputs.version }}.zip
+          OpenBulkhead-v${{ github.event.inputs.version }}.zip.sha256
+
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
