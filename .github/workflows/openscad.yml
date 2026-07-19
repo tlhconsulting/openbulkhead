@@ -1,0 +1,33 @@
+name: OpenSCAD validation
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install OpenSCAD
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y openscad
+
+      - name: Render reference model
+        run: |
+          mkdir -p build
+          openscad             -o build/openbulkhead-usb3-v1.0.0.stl             src/ob-pci-fullheight-usb3-v1.0.0.scad
+
+      - name: Confirm STL was created
+        run: test -s build/openbulkhead-usb3-v1.0.0.stl
+
+      - name: Upload generated STL
+        uses: actions/upload-artifact@v4
+        with:
+          name: openbulkhead-usb3-v1.0.0-stl
+          path: build/openbulkhead-usb3-v1.0.0.stl

@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "Please cite OpenBulkhead using the following metadata."
+title: "OpenBulkhead"
+type: software
+authors:
+  - family-names: "Howard"
+    given-names: "Tony"
+version: "1.0.0"
+date-released: "2026-07-18"
+license: "MIT"
+repository-code: "https://github.com/OWNER/OpenBulkhead"
+abstract: "An open-source parametric PCI bulkhead bracket framework for OpenSCAD."
+keywords:
+  - OpenSCAD
+  - PCI bracket
+  - bulkhead
+  - parametric CAD
+  - 3D printing

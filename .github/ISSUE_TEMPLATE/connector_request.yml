@@ -1,0 +1,24 @@
+name: Connector request
+description: Suggest a connector module for OpenBulkhead
+title: "[Connector]: "
+labels: ["enhancement", "connector"]
+body:
+  - type: input
+    id: connector
+    attributes:
+      label: Connector type
+      placeholder: USB-C, HDMI, RJ45 keystone, SFP+
+    validations:
+      required: true
+  - type: textarea
+    id: dimensions
+    attributes:
+      label: Dimensions and references
+      description: Provide cutout dimensions, mounting-hole spacing, and source references.
+    validations:
+      required: true
+  - type: textarea
+    id: use_case
+    attributes:
+      label: Use case
+      description: Explain the hardware or application this connector supports.
